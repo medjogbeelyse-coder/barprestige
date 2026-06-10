@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Accueil - Bar Le Prestige</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Fira+Code:wght@400;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* ==========================================================================
+           CHARTE GRAPHIQUE MODERNE "LE PRESTIGE"
+           ========================================================================== */
+        :root { 
+            --primary: #1f2d3d;       /* Bleu nuit ardoise profond */
+            --primary-hover: #141f2b; /* Bleu nuit survol */
+            --accent: #c5a059;        /* Or / Laiton Prestige */
+            --bg: #f4f6f9;            /* Fond gris clair */
+            --surface: #ffffff;       /* Blanc épuré */
+            --text: #2d3748;           
+            --border: #cbd5e0;        
+            --danger: #e53e3e;        
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            text-align: center;
+            overflow: hidden;
+        }
+
+        /* 1️⃣ INTRO / ÉCRAN DE BIENVENUE (5 SECONDES) */
+        #splash-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--primary);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+            transition: opacity 1s ease, visibility 1s;
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .welcome-title {
+            color: var(--accent);
+            font-size: 2.8rem;
+            font-weight: 800;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            margin: 0;
+            animation: fadeInScale 1.5s ease-out forwards;
+            opacity: 0;
+        }
+
+        .welcome-subtitle {
+            color: white;
+            font-size: 1.1rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-top: 15px;
+            opacity: 0;
+            animation: fadeIn 2s ease-out 0.6s forwards;
+        }
+
+        @keyframes fadeInScale {
+            from { transform: scale(0.92); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* 2️⃣ ÉCRAN DE BOOM ROOTAGE (AVANT DASHBOARD) */
+        #boom-rootage {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #0b0f19; /* Ultra sombre style terminal */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 20000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease;
+        }
+
+        /* Flash impact de l'effet Boom */
+        #boom-rootage.active {
+            opacity: 1;
+            visibility: visible;
+            animation: boomFlash 0.4s ease-out;
+        }
+
+        @keyframes boomFlash {
+            0% { background-color: #ffffff; }
+            100% { background-color: #0b0f19; }
+        }
+
+        .rootage-loader {
+            width: 60px;
+            height: 60px;
+            border: 4px solid rgba(197, 160, 89, 0.1);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-bottom: 25px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .rootage-text {
+            font-family: 'Fira Code', monospace; /* Style code/système informatique */
+            color: #4dfd53; /* Vert matrice / terminal */
+            font-size: 14px;
+            height: 20px;
+            letter-spacing: 1px;
+        }
+
+        .fade-out {
+            opacity: 0 !important;
+            visibility: hidden !important;
+        }
+
+        /* BOÎTE DE CONNEXION PRINCIPALE */
+        .welcome-box {
+            background: var(--surface);
+            padding: 50px 40px;
+            border-radius: 12px;
+            box-shadow: 0 15px 35px rgba(31, 45, 61, 0.08);
+            max-width: 440px;
+            width: 100%;
+            border-top: 5px solid var(--accent);
+            opacity: 0;
+            transform: translateY(20px);
+            animation: showBox 0.8s cubic-bezier(0.25, 1, 0.5, 1) 5s forwards; 
+        }
+
+        @keyframes showBox {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            color: var(--primary);
+            margin: 0 0 8px 0;
+            font-weight: 800;
+            font-size: 1.8rem;
+            letter-spacing: 1.5px;
+        }
+
+        p {
+            color: var(--accent);
+            margin: 0 0 35px 0;
+            font-weight: 600;
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-group {
+            text-align: left;
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--primary);
+            margin-bottom: 8px;
+            letter-spacing: 0.5px;
+        }
+
+        input[type="password"] {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 16px;
+            box-sizing: border-box;
+            background: #f8fafc;
+            color: var(--text);
+            transition: all 0.2s ease;
+        }
+
+        input[type="password"]:focus {
+            outline: none;
+            border-color: var(--accent);
+            background: var(--surface);
+        }
+
+        .btn-enter {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 15px;
+            width: 100%;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 14px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            transition: background 0.2s ease, transform 0.1s ease;
+        }
+
+        .btn-enter:hover {
+            background: var(--primary-hover);
+        }
+        
+        .btn-enter:active {
+            transform: scale(0.99);
+        }
+
+        .error-alert {
+            background: #fff5f5;
+            color: var(--danger);
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #fed7d7;
+            margin-bottom: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div id="splash-screen">
+    <h2 class="welcome-title">Welcome BAR PRESTIGE</h2>
+    <div class="welcome-subtitle">Application de gestion</div>
+</div>
+
+<div id="boom-rootage">
+    <div class="rootage-loader"></div>
+    <div class="rootage-text" id="rootage-status">INITIALIZING SYSTEM ROOT...</div>
+</div>
+
+<div class="welcome-box">
+    <h1>BAR LE PRESTIGE</h1>
+    <p>Gestion de Stock & Caisse</p>
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages %}
+                <div class="error-alert">⚠️ {{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <form id="login-form" method="POST" action="{{ url_for('accueil') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="form-group">
+            <label>Code d'accès secret</label>
+            <input type="password"
+                   name="password"
+                   id="password-input"
+                   required
+                   placeholder="••••••••"
+                   autocomplete="current-password">
+        </div>
+
+        <button type="submit" class="btn-enter">
+            Entrer et Ouvrir la Caisse
+        </button>
+    </form>
+</div>
+
+<script>
+    // --- GESTION DU PREMIER SPLASH SCREEN (5s) ---
+    window.addEventListener('DOMContentLoaded', () => {
+        setTimeout(() => {
+            const splash = document.getElementById('splash-screen');
+            splash.classList.add('fade-out');
+            
+            setTimeout(() => {
+                const passwordInput = document.getElementById('password-input');
+                if (passwordInput) passwordInput.focus();
+            }, 1000);
+            
+        }, 5000); 
+    });
+
+    // --- GESTION DU BOOM ROOTAGE (INTERCEPTION DU FORMULAIRE) ---
+    const form = document.getElementById('login-form');
+    const boomScreen = document.getElementById('boom-rootage');
+    const statusText = document.getElementById('rootage-status');
+
+    // Tableau de messages style Terminal système à faire défiler pendant le Rootage
+    const logs = [
+        "ROOTING TO CORE MODULES...",
+        "CONNECTING TO DATABASE...",
+        "SECURING CASH REGISTER...",
+        "DECRYPTING SECURITY KEY...",
+        "ACCESS GRANTED - REDIRECTING..."
+    ];
+
+    form.addEventListener('submit', function(e) {
+        const passwordInput = document.getElementById('password-input').value;
+        
+        // On ne bloque la soumission que si l'utilisateur a entré un mot de passe
+        if (passwordInput.trim() !== "") {
+            e.preventDefault(); // On stoppe temporairement l'envoi vers Flask
+
+            // Activation de l'écran Boom Rootage (avec effet flash blanc dans le CSS)
+            boomScreen.classList.add('active');
+
+            // Défilement de faux logs de chargement système rapides et immersifs
+            logs.forEach((message, index) => {
+                setTimeout(() => {
+                    statusText.innerText = message;
+                }, index * 450); // Change de texte toutes les 450ms
+            });
+
+            // Une fois le chargement "Boom Rootage" fini (environ 2.4s), on valide le formulaire
+            setTimeout(() => {
+                form.submit(); // Envoi officiel vers Python Flask
+            }, 2400);
+        }
+    });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Admin - Bar Le Prestige</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        /* ==========================================================================
+           CHARTE GRAPHIQUE AMBIANCE "CENDRE, MINÉRAL & OR PRESTIGE"
+           ========================================================================== */
+        :root { 
+            --bg: #e2e8f0;            /* Gris cendre clair et minéral */
+            --surface: #ffffff;       /* Blanc pur pour détacher le conteneur */
+            --surface-card: #f8fafc;  /* Fond des boutons par défaut */
+            --primary: #1e293b;       /* Anthracite profond pour les textes et l'impact */
+            --primary-hover: #0f172a; /* Encore plus sombre pour le focus */
+            --accent: #d4af37;        /* Or Pur Prestige */
+            --accent-hover: #b89321;  /* Or vieilli au survol */
+            --border: #cbd5e1;        /* Bordures couleur cendre naturelle */
+            --text-muted: #64748b;    /* Gris ardoise pour les sous-titres */
+        }
+
+        * { 
+            margin: 0; 
+            padding: 0; 
+            box-sizing: border-box; 
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: var(--bg);
+            color: var(--primary);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: radial-gradient(circle at center, #f1f5f9 0%, #cbd5e1 100%);
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+
+        /* RIDEAU DE TRANSITION EFFECTUANT LE BALAYAGE */
+        .page-transition {
+            position: fixed;
+            top: -100vh; /* Caché au-dessus de l'écran au départ */
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: linear-gradient(180deg, #cbd5e1 0%, #f1f5f9 100%);
+            z-index: 9999;
+            pointer-events: none;
+            border-bottom: 6px solid var(--accent);
+        }
+
+        /* Classe déclenchée en JS pour faire descendre doucement le rideau */
+        .page-transition.sweep-down {
+            animation: sweepEffect 0.8s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+
+        @keyframes sweepEffect {
+            0% {
+                top: -100vh;
+            }
+            100% {
+                top: 0;
+            }
+        }
+
+        .container {
+            background: var(--surface);
+            padding: 50px 40px;
+            border-radius: 24px;
+            text-align: center;
+            max-width: 650px;
+            width: 100%;
+            box-shadow: 0 30px 60px -15px rgba(15, 23, 42, 0.1);
+            border-top: 5px solid var(--accent);
+            position: relative;
+        }
+
+        h1 {
+            color: var(--primary);
+            font-size: 26px;
+            font-weight: 800;
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 40px;
+        }
+
+        .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 24px;
+            flex-wrap: wrap;
+        }
+
+        .btn-route {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 20px 32px;
+            background: var(--surface-card);
+            color: var(--primary);
+            text-decoration: none;
+            border-radius: 16px;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            border: 2px solid var(--border);
+            width: 100%;
+            max-width: 260px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.02);
+            cursor: pointer;
+        }
+
+        .btn-route:hover {
+            border-color: var(--accent);
+            background: var(--surface);
+            transform: translateY(-4px);
+            box-shadow: 0 15px 30px rgba(212, 175, 55, 0.15);
+            color: var(--accent-hover);
+        }
+
+        .btn-route:active {
+            transform: translateY(-1px);
+        }
+
+        .icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, #94a3b8, #64748b);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: white;
+            box-shadow: 0 4px 10px rgba(100, 116, 139, 0.15);
+            transition: all 0.3s ease;
+        }
+
+        .btn-route:hover .icon {
+            background: linear-gradient(135deg, var(--accent), #f3cf65);
+            transform: scale(1.05);
+            box-shadow: 0 6px 15px rgba(212, 175, 55, 0.3);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- L'élément qui va servir de rideau pour le balayage -->
+    <div class="page-transition" id="transitionOverlay"></div>
+
+    <div class="container">
+        <h1>📊 Dashboard Admin</h1>
+        <p class="subtitle">Bar Le Prestige — Centre des Routes</p>
+        
+        <div class="buttons">
+            <!-- Changement des liens pour capturer l'événement du clic en JS -->
+            <a href="/saisie" class="btn-route" onclick="declencherTransition(event, '/saisie')">
+                <span class="icon">➕</span>
+                SAISIE CAISSE
+            </a>
+            
+            <a href="/historique" class="btn-route" onclick="declencherTransition(event, '/historique')">
+                <span class="icon">📜</span>
+                HISTORIQUE
+            </a>
+        </div>
+    </div>
+
+    <script>
+        function declencherTransition(event, redirectionUrl) {
+            // Empêche la redirection immédiate du navigateur
+            event.preventDefault();
+            
+            const overlay = document.getElementById('transitionOverlay');
+            
+            // Ajoute la classe CSS qui exécute le balayage du haut vers le bas doucement (0.8s)
+            overlay.classList.add('sweep-down');
+            
+            // Attend la fin de l'animation de balayage avant de changer de page
+            setTimeout(function() {
+                window.location.href = redirectionUrl;
+            }, 750); // Légèrement inférieur à 800ms pour éviter une coupure visuelle brusque
+        }
+    </script>
+
+</body>
+</html>

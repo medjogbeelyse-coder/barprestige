@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Historique - Bar Le Prestige</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        /* ==========================================================================
+           CHARTE GRAPHIQUE MODERNE "LE PRESTIGE"
+           ========================================================================== */
+        :root {
+            --primary: #1f2d3d;       /* Bleu nuit ardoise profond */
+            --primary-hover: #141f2b; /* Bleu nuit encore plus sombre pour le survol */
+            --accent: #c5a059;        /* Or / Laiton Prestige */
+            --bg: #f4f6f9;            /* Fond gris clair ultra-pro */
+            --surface: #ffffff;       /* Blanc pour le conteneur principal */
+            --border: #e2e8f0;        /* Bordures fines et discrètes */
+            --text: #2d3748;           /* Texte principal sombre et lisible */
+            --text-muted: #718096;     /* Texte secondaire gris */
+            --success: #27ae60;       /* Vert pour les recettes positives */
+            --danger: #e53e3e;        /* Rouge vif pour les manquants / suppressions */
+            --danger-hover: #c53030;  /* Rouge sombre au survol */
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 40px 20px;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            background: var(--surface);
+            padding: 35px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.04);
+        }
+
+        /* Barre de navigation haute */
+        .nav-links {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .nav-links a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: color 0.2s ease;
+        }
+
+        .nav-links a:hover {
+            color: var(--accent);
+        }
+
+        .nav-links span {
+            font-weight: 600;
+            color: var(--text-muted);
+            letter-spacing: 0.5px;
+        }
+
+        /* En-tête Principal */
+        header {
+            text-align: center;
+            margin-bottom: 35px;
+            position: relative;
+        }
+
+        header h1 {
+            color: var(--primary);
+            margin: 0;
+            text-transform: uppercase;
+            font-size: 1.8rem;
+            letter-spacing: 1px;
+            font-weight: 800;
+        }
+
+        header::after {
+            content: '';
+            display: block;
+            width: 80px;
+            height: 4px;
+            background: var(--accent);
+            margin: 12px auto 0 auto;
+            border-radius: 2px;
+        }
+
+        /* Alertes Flash */
+        .flash-messages {
+            background: #fff5f5;
+            color: var(--danger);
+            border: 1px solid #fed7d7;
+            padding: 14px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            font-weight: bold;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(229, 62, 62, 0.05);
+        }
+
+        /* Tableau Écran Modernisé */
+        .table-historique {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            margin-top: 10px;
+        }
+
+        .table-historique th {
+            background: var(--primary);
+            color: white;
+            text-transform: uppercase;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            padding: 14px 16px;
+            border: none;
+        }
+
+        .table-historique th:first-child {
+            border-top-left-radius: 6px;
+        }
+
+        .table-historique th:last-child {
+            border-top-right-radius: 6px;
+        }
+
+        .table-historique td {
+            border-bottom: 1px solid var(--border);
+            padding: 14px 16px;
+            font-size: 14px;
+            color: var(--text);
+            background: white;
+        }
+
+        .table-historique tbody tr:hover td {
+            background: #f8fafc;
+        }
+
+        .table-historique td strong {
+            color: var(--primary);
+        }
+
+        /* Gestion des couleurs d'états financiers */
+        .recette {
+            color: var(--success);
+            font-weight: 700;
+        }
+
+        .manquant {
+            color: var(--danger);
+            font-weight: 700;
+            background: #fff5f5 !important;
+        }
+
+        /* Actions et boutons du Tableau */
+        .actions-cell {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .btn-pdf, .btn-delete {
+            border: none;
+            padding: 8px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            transition: all 0.2s ease;
+        }
+
+        .btn-pdf {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-pdf:hover {
+            background: #218c4d;
+            transform: translateY(-1px);
+        }
+
+        .btn-delete {
+            background: #fee2e2;
+            color: var(--danger);
+        }
+
+        .btn-delete:hover {
+            background: var(--danger);
+            color: white;
+            transform: translateY(-1px);
+        }
+
+        /* Modal / Popup de Suppression Sophistiqué */
+        .modal {
+            display: none; 
+            position: fixed; 
+            z-index: 9999; 
+            left: 0; top: 0;
+            width: 100%; height: 100%; 
+            background-color: rgba(31, 45, 61, 0.6); /* Overlay teinté bleu nuit */
+            backdrop-filter: blur(4px); /* Léger flou artistique en arrière-plan */
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background-color: white;
+            padding: 30px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 420px;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+            animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes popIn {
+            from { transform: scale(0.9); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .modal-content h3 {
+            margin-top: 0;
+            color: var(--danger);
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+
+        .modal-content input[type="password"] {
+            width: 100%;
+            padding: 12px;
+            margin: 18px 0;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 16px;
+            text-align: center;
+            transition: border-color 0.2s ease;
+        }
+
+        .modal-content input[type="password"]:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .modal-buttons {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .modal-buttons button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-confirm-delete {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-confirm-delete:hover {
+            background: var(--danger-hover);
+        }
+
+        .btn-cancel-delete {
+            background: #edf2f7;
+            color: var(--text-muted);
+        }
+
+        .btn-cancel-delete:hover {
+            background: #e2e8f0;
+            color: var(--text);
+        }
+
+        /* Stockage masqué des fiches d'impression */
+        .print-storage {
+            display: none;
+        }
+
+        /* Version Mobile responsive */
+        @media screen and (max-width: 768px) {
+            body {
+                padding: 15px 5px;
+            }
+
+            .container {
+                padding: 20px 15px;
+                border-radius: 0;
+            }
+
+            .nav-links {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 12px;
+            }
+
+            .table-historique th,
+            .table-historique td {
+                padding: 10px 8px;
+                font-size: 12px;
+            }
+            
+            .actions-cell {
+                flex-direction: column;
+                gap: 6px;
+            }
+            
+            .btn-pdf, .btn-delete {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="nav-links">
+        <a href="{{ url_for('dashboard') }}">⬅ Retour au tableau de bord</a>
+        <span>📊 Archives & Clôtures</span>
+    </div>
+
+    <header>
+        <h1>Historique des Clôtures de Caisse</h1>
+    </header>
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages %}
+                <div class="flash-messages">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <table class="table-historique">
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Caissière</th>
+                <th>Recette totale</th>
+                <th>Dépense</th>
+                <th>Versement</th>
+                <th>Manquant</th>
+                <th style="text-align:right;">Actions</th>
+            </tr>
+        </thead>
+
+        <tbody>
+        {% for fiche in fiches %}
+
+            <tr>
+                <td>
+                    <strong>{{ fiche.date_fiche.strftime('%d/%m/%Y') }}</strong>
+                </td>
+
+                <td>
+                    {{ fiche.nom_caissiere }}
+                </td>
+
+                <td class="recette">
+                    {{ "{:,.0f}".format(fiche.recette_totale|default(0, true)).replace(',', ' ') }} F
+                </td>
+
+                <td>
+                    {{ "{:,.0f}".format(fiche.total_depenses|default(0, true)).replace(',', ' ') }} F
+                </td>
+
+                <td>
+                    {{ "{:,.0f}".format(fiche.total_versements|default(0, true)).replace(',', ' ') }} F
+                </td>
+
+                <td class="manquant">
+                    {{ "{:,.0f}".format(fiche.manquant|default(0, true)).replace(',', ' ') }} F
+                </td>
+
+                <td>
+                    <div class="actions-cell">
+                        <button
+                            type="button"
+                            class="btn-pdf"
+                            onclick="imprimerFicheComplete('{{ fiche.id }}')"
+                        >
+                            🖨 Imprimer PDF
+                        </button>
+                        
+                        <button
+                            type="button"
+                            class="btn-delete"
+                            onclick="ouvrirModalSuppression('{{ fiche.id }}', '{{ fiche.date_fiche.strftime('%d/%m/%Y') }}', '{{ fiche.nom_caissiere }}')"
+                        >
+                            🗑️ Supprimer
+                        </button>
+                    </div>
+                </td>
+            </tr>
+
+        {% else %}
+
+            <tr>
+                <td colspan="7" style="text-align:center; padding:40px; color: var(--text-muted); font-style: italic;">
+                    Aucune fiche de clôture enregistrée dans l'historique.
+                </td>
+            </tr>
+
+        {% endfor %}
+        </tbody>
+    </table>
+
+</div>
+
+
+<div id="modalSuppression" class="modal">
+    <div class="modal-content">
+        <h3>⚠️ Supprimer la fiche ?</h3>
+        <p id="modalInfosFiche" style="font-size: 14px; color: #4a5568; margin: 10px 0;"></p>
+        <p style="font-size: 14px; color: #718096;">Cette action est irréversible. Entrez le mot de passe maître :</p>
+        
+        <form id="formSuppression" method="POST" action="">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="password" name="password_suppression" placeholder="Code d'autorisation secret" required autocomplete="off">
+            
+            <div class="modal-buttons">
+                <button type="button" class="btn-cancel-delete" onclick="fermerModalSuppression()">Annuler</button>
+                <button type="submit" class="btn-confirm-delete">Confirmer la suppression</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+
+<div class="print-storage">
+
+    {% for fiche in fiches %}
+
+    <div id="fiche-print-{{ fiche.id }}">
+
+        <div class="fiche">
+
+            <div class="print-header">
+                <h1>BAR LE PRESTIGE</h1>
+                <h2>Fiche de Clôture de Caisse</h2>
+            </div>
+
+            <div class="print-infos">
+                <p><strong>Date d'édition :</strong> {{ fiche.date_fiche.strftime('%d/%m/%Y') }}</p>
+                <p><strong>Agent de caisse :</strong> {{ fiche.nom_caissiere }}</p>
+            </div>
+
+            <table class="print-table">
+                <thead>
+                    <tr>
+                        <th>Produit</th>
+                        <th>Prix</th>
+                        <th>Initial</th>
+                        <th>Dotation</th>
+                        <th>Total</th>
+                        <th>Décharge</th>
+                        <th>Vendus</th>
+                        <th>Prix total</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                {% set ns = namespace(categorie='') %}
+
+                {% for ligne in fiche.details %}
+
+                    {% if ligne.categorie != ns.categorie %}
+                        <tr>
+                            <td colspan="8" class="cat">
+                                {{ ligne.categorie }}
+                            </td>
+                        </tr>
+                        {% set ns.categorie = ligne.categorie %}
+                    {% endif %}
+
+                    <tr>
+                        <td>{{ ligne.produit }}</td>
+                        <td>{{ "{:,.0f}".format(ligne.prix|default(0, true)).replace(',', ' ') }} F</td>
+                        <td>{{ ligne.initial|default(0, true) }}</td>
+                        <td>{{ ligne.dotation|default(0, true) }}</td>
+                        <td>{{ ligne.total|default(0, true) }}</td>
+                        <td>{{ ligne.decharge|default(0, true) }}</td>
+                        <td>{{ ligne.vendus|default(0, true) }}</td>
+                        <td>{{ "{:,.0f}".format(ligne.prix_total|default(0, true)).replace(',', ' ') }} F</td>
+                    </tr>
+
+                {% endfor %}
+
+                </tbody>
+            </table>
+
+            <div class="resume-print">
+                <h3>Résumé financier</h3>
+
+                <table class="resume-table">
+                    <tr>
+                        <th>Total des ventes</th>
+                        <td>{{ "{:,.0f}".format(fiche.recette_totale|default(0, true)).replace(',', ' ') }} F</td>
+                    </tr>
+                    <tr>
+                        <th>Dépense</th>
+                        <td>{{ "{:,.0f}".format(fiche.total_depenses|default(0, true)).replace(',', ' ') }} F</td>
+                    </tr>
+                    <tr>
+                        <th>Facture impayée</th>
+                        <td>{{ "{:,.0f}".format(fiche.facture_impayee|default(0, true)).replace(',', ' ') }} F</td>
+                    </tr>
+                    <tr>
+                        <th>Bière coulée</th>
+                        <td>{{ "{:,.0f}".format(fiche.biere_coulee|default(0, true)).replace(',', ' ') }} F</td>
+                    </tr>
+                    <tr>
+                        <th>Versement</th>
+                        <td>{{ "{:,.0f}".format(fiche.total_versements|default(0, true)).replace(',', ' ') }} F</td>
+                    </tr>
+                    <tr class="highlight-row">
+                        <th>Manquant</th>
+                        <td>{{ "{:,.0f}".format(fiche.manquant|default(0, true)).replace(',', ' ') }} F</td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="signature">
+                <div>
+                    <div class="ligne-signature">Signature Caissière</div>
+                </div>
+                <div>
+                    <div class="ligne-signature">Signature Responsable</div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    {% endfor %}
+
+</div>
+
+
+<script>
+function ouvrirModalSuppression(id, dateFiche, caissiere) {
+    let modal = document.getElementById("modalSuppression");
+    let form = document.getElementById("formSuppression");
+    let info = document.getElementById("modalInfosFiche");
+    
+    form.action = "/supprimer/" + id;
+    info.innerHTML = "Fiche du <strong>" + dateFiche + "</strong> — Caissière : <strong>" + caissiere + "</strong>";
+    
+    modal.style.display = "flex";
+    form.querySelector('input[type="password"]').focus();
+}
+
+function fermerModalSuppression() {
+    let modal = document.getElementById("modalSuppression");
+    modal.style.display = "none";
+    document.getElementById("formSuppression").reset();
+}
+
+window.onclick = function(event) {
+    let modal = document.getElementById("modalSuppression");
+    if (event.target == modal) {
+        fermerModalSuppression();
+    }
+}
+
+
+function __instancierImpressionPDF(contenu) {
+    let fenetre = window.open("", "_blank", "width=1200,height=800");
+
+    if (!fenetre) {
+        alert("Veuillez autoriser les fenêtres popup pour imprimer le PDF.");
+        return;
+    }
+
+    fenetre.document.open();
+    fenetre.document.write(`
+        <!DOCTYPE html>
+        <html lang="fr">
+        <head>
+            <meta charset="UTF-8">
+            <title>Fiche complète - Bar Le Prestige</title>
+
+            <style>
+                /* Configuration stricte pour limiter à 2 pages A4 paysage */
+                @page {
+                    size: A4 landscape;
+                    margin: 5mm 8mm 5mm 8mm;
+                }
+
+                body {
+                    font-family: 'Segoe UI', Arial, sans-serif;
+                    background: white;
+                    color: #1f2d3d;
+                    margin: 0;
+                    padding: 0;
+                }
+
+                .btn-print {
+                    display: block;
+                    width: 260px;
+                    margin: 12px auto;
+                    padding: 10px;
+                    background: #1f2d3d;
+                    color: white;
+                    border: none;
+                    cursor: pointer;
+                    font-weight: bold;
+                    font-size: 14px;
+                    border-radius: 6px;
+                    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+                }
+
+                .fiche {
+                    width: 100%;
+                }
+
+                .print-header {
+                    text-align: center;
+                    border-bottom: 2px solid #1f2d3d;
+                    padding-bottom: 4px;
+                    margin-bottom: 6px;
+                }
+
+                .print-header h1 {
+                    font-size: 22px;
+                    margin: 0;
+                    text-transform: uppercase;
+                    letter-spacing: 1px;
+                    color: #1f2d3d;
+                }
+
+                .print-header h2 {
+                    font-size: 13px;
+                    margin: 2px 0 0 0;
+                    color: #c5a059; /* Touche prestige sur le PDF */
+                    font-weight: 600;
+                }
+
+                .print-infos {
+                    display: flex;
+                    justify-content: space-between;
+                    margin-bottom: 6px;
+                    font-size: 11px;
+                    color: #4a5568;
+                }
+
+                .print-infos p {
+                    margin: 2px 0;
+                }
+
+                .print-table {
+                    width: 100%;
+                    border-collapse: collapse;
+                    margin-top: 2px;
+                }
+
+                .print-table th,
+                .print-table td {
+                    border: 1px solid #cbd5e0;
+                    padding: 2px 4px;
+                    font-size: 9px;  
+                    text-align: center;
+                }
+
+                .print-table th {
+                    background: #1f2d3d;
+                    color: white;
+                    font-weight: bold;
+                    text-transform: uppercase;
+                    font-size: 8.5px;
+                }
+
+                .print-table td:first-child,
+                .print-table th:first-child {
+                    text-align: left;
+                    font-weight: 600;
+                }
+
+                .cat {
+                    background: #edf2f7;
+                    font-weight: bold;
+                    text-align: left !important;
+                    font-size: 9px !important;
+                    color: #1f2d3d;
+                    padding: 3px 4px !important;
+                    border-left: 3px solid #c5a059 !important; /* Ligne d'accentuation or de catégorie */
+                }
+
+                /* Zone financière et signatures intelligemment compactées */
+                .resume-print {
+                    margin-top: 10px;
+                    border: 1px solid #1f2d3d;
+                    border-radius: 6px;
+                    padding: 8px;
+                    width: 38%;
+                    margin-left: auto;
+                    page-break-inside: avoid;
+                    background: #f8fafc;
+                }
+
+                .resume-print h3 {
+                    text-align: center;
+                    margin: 0 0 6px 0;
+                    font-size: 11px;
+                    text-transform: uppercase;
+                    color: #1f2d3d;
+                    letter-spacing: 0.5px;
+                }
+
+                .resume-table {
+                    width: 100%;
+                    border-collapse: collapse;
+                }
+
+                .resume-table th,
+                .resume-table td {
+                    border: 1px solid #cbd5e0;
+                    padding: 4px 6px;
+                    font-size: 10px;
+                }
+
+                .resume-table th {
+                    background: #edf2f7;
+                    text-align: left;
+                    color: #4a5568;
+                }
+
+                .resume-table td {
+                    text-align: right;
+                    font-weight: bold;
+                }
+
+                .highlight-row th {
+                    background: #fee2e2;
+                    color: #9b2c2c;
+                }
+                .highlight-row td {
+                    color: #e53e3e;
+                }
+
+                .signature {
+                    margin-top: 15px;
+                    display: flex;
+                    justify-content: space-between;
+                    page-break-inside: avoid;
+                }
+
+                .signature div {
+                    width: 42%;
+                    text-align: center;
+                }
+
+                .ligne-signature {
+                    margin-top: 35px;
+                    border-top: 1px dashed #1f2d3d;
+                    padding-top: 5px;
+                    font-size: 10px;
+                    font-weight: bold;
+                    color: #4a5568;
+                }
+
+                @media print {
+                    .btn-print {
+                        display: none;
+                    }
+                    body {
+                        margin: 0;
+                    }
+                }
+            </style>
+        </head>
+
+        <body>
+
+            <button class="btn-print" onclick="window.print()">
+                🚀 Confirmer l'impression / Enregistrer
+            </button>
+
+            ${contenu}
+
+            <script>
+                window.onload = function() {
+                    setTimeout(function() {
+                        window.print();
+                    }, 500);
+                };
+            <\/script>
+
+        </body>
+        </html>
+    `);
+
+    fenetre.document.close();
+    fenetre.focus();
+}
+
+function imprimerFicheComplete(ficheId) {
+    let bloc = document.getElementById("fiche-print-" + ficheId);
+
+    if (!bloc) {
+        alert("Impossible de trouver la fiche à imprimer.");
+        return;
+    }
+
+    __instancierImpressionPDF(bloc.innerHTML);
+}
+</script>
+
+</body>
+</html>

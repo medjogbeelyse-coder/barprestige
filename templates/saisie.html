@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Saisie Caisse - Bar Le Prestige</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        /* ==========================================================================
+           CHARTE GRAPHISME ULTRA-PRO : COULEURS EMBLEMATIQUES CENDRE & MINÉRAL
+           ========================================================================== */
+        :root { 
+            --bg: #e2e8f0;            /* Gris cendre clair et minéral */
+            --surface: #ffffff;       /* Blanc pur pour détacher les cartes principales */
+            --surface-card: #f8fafc;  /* Cendre très léger pour les sous-sections et focus */
+            --primary: #94a3b8;       /* Gris rocheux moyen pour les structures */
+            --accent: #d4af37;        /* Or Pur Prestige pour le contraste luxe */
+            --accent-hover: #b89321;  /* Or vieilli au survol */
+            
+            --text-main: #1e293b;     /* Anthracite profond pour une excellente lisibilité */
+            --text-muted: #64748b;    /* Gris ardoise pour les textes secondaires */
+            --border: #cbd5e1;        /* Bordures couleur cendre naturelle */
+            --border-field: #94a3b8;  /* Bordures d'inputs plus prononcées */
+            
+            /* Statuts UX */
+            --danger: #dc2626;
+            --success: #15803d;
+            --warning: #d97706;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body { 
+            font-family: 'Montserrat', sans-serif; 
+            background: var(--bg); 
+            background: radial-gradient(circle at 50% 0%, #f1f5f9 0%, #cbd5e1 100%);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 40px 20px;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .workspace {
+            max-width: 1280px;
+            margin: 0 auto;
+        }
+
+        /* BARRE DE NAVIGATION INTERNE */
+        .nav-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .brand-zone h1 {
+            color: var(--text-main);
+            font-size: 26px;
+            font-weight: 800;
+            letter-spacing: 3px;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .brand-zone p {
+            color: var(--text-muted);
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-top: 4px;
+        }
+
+        .btn-back {
+            background: #ffffff;
+            color: var(--text-main);
+            text-decoration: none;
+            padding: 12px 24px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            border: 1px solid var(--border-field);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .btn-back:hover {
+            background: var(--text-main);
+            color: #ffffff;
+            border-color: var(--text-main);
+            box-shadow: 0 10px 20px rgba(30, 41, 59, 0.15);
+        }
+
+        /* CONTENEUR PRINCIPAL APPLICATIF */
+        .main-card { 
+            background: var(--surface); 
+            padding: 45px; 
+            border-radius: 24px; 
+            box-shadow: 0 30px 60px -15px rgba(15, 23, 42, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Ligne décorative supérieure or/cendre */
+        .main-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, transparent, var(--accent), var(--primary), transparent);
+        }
+
+        /* BANDEAU EN-TÊTE FORMULAIRE */
+        .meta-form-grid { 
+            display: grid; 
+            grid-template-columns: 1fr 2fr; 
+            gap: 30px; 
+            background: #f1f5f9; 
+            border: 1px solid var(--border); 
+            padding: 30px; 
+            border-radius: 16px; 
+            margin-bottom: 40px; 
+        }
+        
+        .form-field label { 
+            display: block; 
+            font-size: 11px; 
+            font-weight: 700; 
+            color: var(--text-muted); 
+            margin-bottom: 10px; 
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .form-field input { 
+            width: 100%;
+            padding: 14px 20px;
+            border: 1px solid var(--border-field); 
+            border-radius: 12px; 
+            background: #ffffff; 
+            font-size: 14px; 
+            font-weight: 600; 
+            font-family: inherit;
+            color: var(--text-main);
+            transition: all 0.25s ease;
+        }
+
+        .form-field input:focus {
+            outline: none;
+            border-color: var(--text-main);
+            background: #ffffff;
+            box-shadow: 0 0 0 4px rgba(30, 41, 59, 0.1);
+        }
+
+        /* SECTIONS DE PRODUITS */
+        .section-title {
+            background: linear-gradient(90deg, #f1f5f9, transparent);
+            color: var(--text-main);
+            font-size: 13px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            padding: 16px 20px;
+            border-radius: 12px 12px 0 0;
+            margin-top: 40px;
+            border-left: 4px solid var(--primary);
+        }
+
+        .table-wrapper {
+            border: 1px solid var(--border);
+            border-radius: 0 0 12px 12px;
+            overflow: hidden;
+            margin-bottom: 30px;
+            background: #ffffff;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.02);
+        }
+
+        table { 
+            width: 100%; 
+            border-collapse: collapse; 
+        }
+        
+        th, td { 
+            padding: 16px 14px; 
+            font-size: 13px; 
+            text-align: center; 
+            vertical-align: middle;
+        }
+        
+        th { 
+            background: #f8fafc; 
+            color: var(--text-muted); 
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 10px;
+            letter-spacing: 1px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        /* Zebra striping subtile couleur cendre douce */
+        tr:nth-child(even) {
+            background: #f8fafc;
+        }
+
+        tr:not(:last-child) td {
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .cell-product {
+            font-weight: 600;
+            text-align: left !important;
+            padding-left: 24px !important;
+            color: var(--text-main);
+            width: 25%;
+        }
+
+        .cell-price {
+            font-weight: 700;
+            color: var(--text-muted);
+            width: 12%;
+        }
+        
+        td input {
+            width: 85px; 
+            margin: 0 auto;
+            padding: 10px;
+            font-size: 13px;
+            font-weight: 700;
+            text-align: center;
+            border: 1px solid var(--border-field);
+            border-radius: 8px;
+            background: #ffffff;
+            color: var(--text-main);
+            font-family: inherit;
+            transition: all 0.2s;
+        }
+
+        td input:not([readonly]):focus {
+            outline: none;
+            border-color: var(--accent);
+            background: #ffffff;
+            box-shadow: 0 0 10px rgba(212, 175, 55, 0.15);
+        }
+
+        /* CASES CALCULÉES AUTOMATIQUEMENT (READONLY) */
+        .readonly { 
+            background: #e2e8f0; 
+            color: #64748b;
+            border-color: transparent;
+            pointer-events: none; 
+            font-weight: 600;
+        }
+        
+        .prix-total {
+            color: var(--success);
+            background: rgba(21, 128, 61, 0.08);
+            border: 1px solid rgba(21, 128, 61, 0.2);
+            width: 105px;
+        }
+
+        /* États d'erreurs d'input */
+        .ligne-erreur { background: rgba(220, 38, 38, 0.05) !important; }
+        .ligne-erreur td { color: var(--danger); }
+        .ligne-erreur input:not([readonly]) { border-color: var(--danger) !important; box-shadow: 0 0 10px rgba(220, 38, 38, 0.15); }
+
+        /* BLOC RÉSUMÉ FINANCIER */
+        .summary-section { 
+            margin-top: 50px; 
+            background: #f1f5f9; 
+            padding: 35px; 
+            border-radius: 20px; 
+            border: 1px solid var(--border); 
+        }
+        
+        .summary-section h3 { 
+            margin-bottom: 30px; 
+            text-align: center; 
+            color: var(--text-main); 
+            font-weight: 800;
+            text-transform: uppercase;
+            font-size: 14px;
+            letter-spacing: 2px;
+        }
+        
+        .summary-grid { 
+            display: grid; 
+            grid-template-columns: repeat(6, 1fr); 
+            gap: 20px; 
+        }
+        
+        .summary-card {
+            background: #ffffff;
+            padding: 20px 15px;
+            border-radius: 14px;
+            border: 1px solid var(--border);
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.02);
+        }
+
+        .summary-card label { 
+            display: block; 
+            font-size: 10px; 
+            font-weight: 700; 
+            margin-bottom: 12px; 
+            color: var(--text-muted); 
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            height: 24px; 
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .summary-card input { 
+            font-size: 16px; 
+            font-weight: 800; 
+            text-align: center; 
+            border: 1px solid var(--border-field); 
+            border-radius: 10px; 
+            padding: 12px;
+            width: 100%;
+            background: #ffffff;
+            color: var(--text-main);
+        }
+        
+        .summary-card input:not([readonly]):focus {
+            outline: none;
+            border-color: var(--text-main);
+            background: #ffffff;
+        }
+        
+        .total-ventes { 
+            background: rgba(21, 128, 61, 0.08) !important; 
+            color: var(--success) !important; 
+            border-color: rgba(21, 128, 61, 0.2) !important;
+        }
+
+        .manquant { 
+            background: rgba(217, 119, 6, 0.08) !important; 
+            color: var(--warning) !important; 
+            border-color: rgba(217, 119, 6, 0.2) !important;
+        }
+        
+        /* Trou de caisse critique */
+        .manquant-critical {
+            background: rgba(220, 38, 38, 0.12) !important;
+            color: var(--danger) !important;
+            border-color: rgba(220, 38, 38, 0.3) !important;
+        }
+        
+        .formula-caption { 
+            font-size: 11px; 
+            color: var(--text-muted); 
+            margin-top: 25px; 
+            text-align: center; 
+            font-weight: 500;
+            font-style: italic;
+        }
+
+        /* ACTION SUBMIT PRINCIPALE */
+        .btn-submit { 
+            width: 100%; 
+            padding: 20px; 
+            background: var(--accent); 
+            color: #ffffff; 
+            border: none; 
+            margin-top: 40px; 
+            cursor: pointer; 
+            font-weight: 800; 
+            font-size: 14px;
+            letter-spacing: 2px;
+            border-radius: 14px; 
+            box-shadow: 0 10px 25px rgba(212, 175, 55, 0.25);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            text-transform: uppercase;
+        }
+        
+        .btn-submit:hover { 
+            background: var(--accent-hover); 
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(212, 175, 55, 0.35);
+        }
+
+        .btn-submit:active { 
+            transform: translateY(-1px);
+        }
+
+        /* RESPONSIVE DESIGN SMARTPHONE / TABLETTE */
+        @media screen and (max-width: 1200px) { 
+            .summary-grid { grid-template-columns: repeat(3, 1fr); gap: 15px; } 
+        }
+        @media screen and (max-width: 992px) {
+            th, td { padding: 12px 8px; font-size: 12px; }
+            td input { width: 70px; }
+            .prix-total { width: 85px; }
+        }
+        @media screen and (max-width: 768px) { 
+            .meta-form-grid { grid-template-columns: 1fr; padding: 20px; gap: 20px; } 
+            .summary-grid { grid-template-columns: repeat(2, 1fr); } 
+            .main-card { padding: 25px; border-radius: 16px; }
+            body { padding: 20px 10px; }
+            .brand-zone h1 { font-size: 22px; }
+            .nav-bar { flex-direction: column; gap: 20px; text-align: center; }
+        }
+        @media screen and (max-width: 480px) {
+            .summary-grid { grid-template-columns: 1fr; } 
+        }
+    </style>
+</head>
+<body>
+
+    <div class="workspace">
+        <div class="nav-bar">
+            <div class="brand-zone">
+                <h1>BAR LE PRESTIGE</h1>
+                <p>Interface de Saisie Flux Caisse</p>
+            </div>
+            <a href="/dashboard" class="btn-back">← Retour Dashboard</a>
+        </div>
+
+        <div class="main-card">
+            <form method="POST" autocomplete="off">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                
+                <div class="meta-form-grid">
+                    <div class="form-field">
+                        <label for="date_fiche">Date de la fiche</label>
+                        <input type="date" id="date_fiche" name="date_fiche" value="{{ date_du_jour }}" required>
+                    </div>
+                    <div class="form-field">
+                        <label for="nom_caissiere">Nom de la caissière en poste</label>
+                        <input type="text" id="nom_caissiere" name="nom_caissiere" placeholder="Entrez le prénom (Ex: Clarisse)" required autocomplete="off" oninput="nettoyerNom(this)">
+                    </div>
+                </div>
+                
+                {% for categorie, liste in produits.items() %}
+                <div class="section-title">📦 Catégorie : {{ categorie }}</div>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="text-align: left; padding-left: 24px;">Produit</th>
+                                <th>Prix Unit.</th>
+                                <th>Initial</th>
+                                <th>Dotation</th>
+                                <th>Total Stock</th>
+                                <th>Décharge</th>
+                                <th>Vendus</th>
+                                <th>Montant Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for prod, prix in liste %}
+                            {% set slug = prod.replace(' ', '_') %}
+                            <tr>
+                                <td class="cell-product">{{ prod }}</td>
+                                <td class="cell-price">{{ prix }} <input type="hidden" name="prix_{{ slug }}" value="{{ prix }}"></td>
+                                <td><input type="text" name="initial_{{ slug }}" inputmode="numeric" pattern="[0-9]*" autocomplete="off" oninput="chiffresSeulement(this); calc(this)"></td>
+                                <td><input type="text" name="dotation_{{ slug }}" inputmode="numeric" pattern="[0-9]*" autocomplete="off" oninput="chiffresSeulement(this); calc(this)"></td>
+                                <td><input type="text" name="total_{{ slug }}" readonly class="readonly" value="0"></td>
+                                <td><input type="text" name="decharge_{{ slug }}" inputmode="numeric" pattern="[0-9]*" autocomplete="off" oninput="chiffresSeulement(this); calc(this)"></td>
+                                <td><input type="text" name="vendus_{{ slug }}" readonly class="readonly" value="0"></td>
+                                <td><input type="text" name="prix_total_{{ slug }}" readonly class="readonly prix-total" value="0"></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% endfor %}
+                
+                <div class="summary-section">
+                    <h3>📊 Clôture de Caisse Fin de Session</h3>
+                    <div class="summary-grid">
+                        <div class="summary-card">
+                            <label>Total des ventes</label>
+                            <input type="text" name="total_ventes" id="total_ventes" readonly class="readonly total-ventes" value="0">
+                        </div>
+                        <div class="summary-card">
+                            <label>Dépenses Frites/Achats</label>
+                            <input type="text" name="depense" id="depense" inputmode="numeric" pattern="[0-9]*" autocomplete="off" value="0" oninput="chiffresSeulement(this); calculResume()">
+                        </div>
+                        <div class="summary-card">
+                            <label>Factures Impayées</label>
+                            <input type="text" name="facture_impayee" id="facture_impayee" inputmode="numeric" pattern="[0-9]*" autocomplete="off" value="0" oninput="chiffresSeulement(this); calculResume()">
+                        </div>
+                        <div class="summary-card">
+                            <label>Bières Coulées</label>
+                            <input type="text" name="biere_coulee" id="biere_coulee" inputmode="numeric" pattern="[0-9]*" autocomplete="off" value="0" oninput="chiffresSeulement(this); calculResume()">
+                        </div>
+                        <div class="summary-card">
+                            <label>Versement Effectué</label>
+                            <input type="text" name="versement" id="versement" inputmode="numeric" pattern="[0-9]*" autocomplete="off" value="0" oninput="chiffresSeulement(this); calculResume()">
+                        </div>
+                        <div class="summary-card">
+                            <label>Écart / Manquant</label>
+                            <input type="text" name="manquant" id="manquant" readonly class="readonly manquant" value="0">
+                        </div>
+                    </div>
+                    <div class="formula-caption">
+                        * Règle comptable : Manquant = Total ventes - Dépenses - Factures impayées - Bières coulées - Versements
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn-submit">🔒 Enregistrer et Valider la Caisse</button>
+            </form>
+        </div>
+    </div>
+    
+    <script>
+        function chiffresSeulement(el) {
+            el.value = el.value.replace(/[^0-9]/g, '');
+        }
+        
+        function nettoyerNom(el) {
+            el.value = el.value
+                .replace(/[^A-Za-zÀ-ÖØ-öø-ÿ\s'\-]/g, '')
+                .replace(/\s{2,}/g, ' ');
+        }
+        
+        function nombre(id) {
+            return parseInt(document.getElementById(id).value) || 0;
+        }
+        
+        function calc(el) {
+            let row = el.closest("tr");
+            let initial = parseInt(row.querySelector('[name^="initial"]').value) || 0;
+            let dotation = parseInt(row.querySelector('[name^="dotation"]').value) || 0;
+            let decharge = parseInt(row.querySelector('[name^="decharge"]').value) || 0;
+            let total = initial + dotation;
+            
+            if (decharge > total) {
+                row.classList.add("ligne-erreur");
+                alert("Erreur de cohérence : la décharge ne peut pas être supérieure au stock total.");
+                row.querySelector('[name^="total"]').value = total;
+                row.querySelector('[name^="vendus"]').value = 0;
+                row.querySelector('[name^="prix_total"]').value = 0;
+                calculResume();
+                return;
+            } else {
+                row.classList.remove("ligne-erreur");
+            }
+            
+            let vendus = total - decharge;
+            let prix = parseInt(row.querySelector('[name^="prix_"]').value) || 0;
+            let prixTotal = vendus * prix;
+            
+            row.querySelector('[name^="total"]').value = total;
+            row.querySelector('[name^="vendus"]').value = vendus;
+            row.querySelector('[name^="prix_total"]').value = prixTotal;
+            calculResume();
+        }
+        
+        function calculResume() {
+            let totalVentes = 0;
+            let prixTotaux = document.querySelectorAll('.prix-total');
+            prixTotaux.forEach(function(input) {
+                totalVentes += parseInt(input.value) || 0;
+            });
+            
+            let depense = nombre('depense');
+            let factureImpayee = nombre('facture_impayee');
+            let biereCoulee = nombre('biere_coulee');
+            let versement = nombre('versement');
+            
+            let manquant = totalVentes - depense - factureImpayee - biereCoulee - versement;
+            
+            document.getElementById('total_ventes').value = totalVentes;
+            
+            const manquantInput = document.getElementById('manquant');
+            manquantInput.value = manquant;
+
+            if(manquant < 0) {
+                manquantInput.classList.add('manquant-critical');
+            } else {
+                manquantInput.classList.remove('manquant-critical');
+            }
+        }
+        
+        window.onload = function() {
+            calculResume();
+        };
+    </script>
+</body>
+</html>
