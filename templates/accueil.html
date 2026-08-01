@@ -11,17 +11,20 @@
 
     <style>
         /* ==========================================================================
-           CHARTE GRAPHIQUE MODERNE "LE PRESTIGE"
+           CHARTE GRAPHIQUE MODERNE "ELECTRIC NEUMORPHISM"
            ========================================================================== */
         :root { 
-            --primary: #1f2d3d;       /* Bleu nuit ardoise profond */
-            --primary-hover: #141f2b; /* Bleu nuit survol */
-            --accent: #c5a059;        /* Or / Laiton Prestige */
-            --bg: #f4f6f9;            /* Fond gris clair */
-            --surface: #ffffff;       /* Blanc épuré */
+            --primary: #1f2d3d;       
+            --primary-hover: #141f2b; 
+            --accent: #c5a059;        
+            --bg: #e9edf5;            
+            --surface: #e9edf5;       
             --text: #2d3748;           
             --border: #cbd5e0;        
             --danger: #e53e3e;        
+            
+            --cyan-glow: #00d9ff;
+            --blue-glow: #0066ff;
         }
 
         body {
@@ -37,7 +40,7 @@
             overflow: hidden;
         }
 
-        /* 1️⃣ INTRO / ÉCRAN DE BIENVENUE (5 SECONDES) */
+        /* 1️⃣ INTRO / ÉCRAN DE BIENVENUE */
         #splash-screen {
             position: fixed;
             top: 0;
@@ -86,14 +89,14 @@
             to { opacity: 1; }
         }
 
-        /* 2️⃣ ÉCRAN DE BOOM ROOTAGE (AVANT DASHBOARD) */
+        /* 2️⃣ ÉCRAN DE BOOM ROOTAGE */
         #boom-rootage {
             position: fixed;
             top: 0;
             left: 0;
             width: 100%;
             height: 100%;
-            background-color: #0b0f19; /* Ultra sombre style terminal */
+            background-color: #0b0f19;
             display: flex;
             flex-direction: column;
             justify-content: center;
@@ -104,7 +107,6 @@
             transition: opacity 0.3s ease;
         }
 
-        /* Flash impact de l'effet Boom */
         #boom-rootage.active {
             opacity: 1;
             visibility: visible;
@@ -131,8 +133,8 @@
         }
 
         .rootage-text {
-            font-family: 'Fira Code', monospace; /* Style code/système informatique */
-            color: #4dfd53; /* Vert matrice / terminal */
+            font-family: 'Fira Code', monospace;
+            color: #4dfd53;
             font-size: 14px;
             height: 20px;
             letter-spacing: 1px;
@@ -143,15 +145,17 @@
             visibility: hidden !important;
         }
 
-        /* BOÎTE DE CONNEXION PRINCIPALE */
+        /* CARTE PRINCIPALE */
         .welcome-box {
             background: var(--surface);
-            padding: 50px 40px;
-            border-radius: 12px;
-            box-shadow: 0 15px 35px rgba(31, 45, 61, 0.08);
+            padding: 40px 35px;
+            border-radius: 20px;
+            box-shadow:
+                10px 10px 20px rgba(0,0,0,.15),
+                -10px -10px 20px rgba(255,255,255,.9);
             max-width: 440px;
             width: 100%;
-            border-top: 5px solid var(--accent);
+            box-sizing: border-box;
             opacity: 0;
             transform: translateY(20px);
             animation: showBox 0.8s cubic-bezier(0.25, 1, 0.5, 1) 5s forwards; 
@@ -169,47 +173,60 @@
             letter-spacing: 1.5px;
         }
 
-        p {
+        p.subtitle {
             color: var(--accent);
-            margin: 0 0 35px 0;
+            margin: 0 0 10px 0;
             font-weight: 600;
             font-size: 0.95rem;
             text-transform: uppercase;
             letter-spacing: 0.5px;
         }
 
-        .form-group {
-            text-align: left;
-            margin-bottom: 25px;
-        }
-
-        label {
-            display: block;
-            font-size: 0.75rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            color: var(--primary);
-            margin-bottom: 8px;
+        .otp-instruction {
+            color: var(--text);
+            font-size: 0.8rem;
+            margin-bottom: 30px;
             letter-spacing: 0.5px;
         }
 
-        input[type="password"] {
-            width: 100%;
-            padding: 14px;
-            border: 2px solid #e2e8f0;
-            border-radius: 8px;
-            text-align: center;
-            font-size: 16px;
-            box-sizing: border-box;
-            background: #f8fafc;
-            color: var(--text);
-            transition: all 0.2s ease;
+        /* ELECTRIC EMBOSSED OTP INPUTS */
+        .otp-inputs {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 30px;
         }
 
-        input[type="password"]:focus {
+        .otp-input {
+            width: 60px;
+            height: 60px;
+            border: none;
             outline: none;
-            border-color: var(--accent);
-            background: var(--surface);
+            text-align: center;
+            font-size: 28px;
+            font-weight: 600;
+            border-radius: 16px;
+            background: #e9edf5;
+            color: var(--primary);
+            box-sizing: border-box;
+            box-shadow:
+                inset 5px 5px 10px rgba(0,0,0,.12),
+                inset -5px -5px 10px rgba(255,255,255,.9);
+            transition: all .3s ease;
+        }
+
+        .otp-input:focus {
+            box-shadow:
+                inset 5px 5px 10px rgba(0,0,0,.12),
+                inset -5px -5px 10px rgba(255,255,255,.9),
+                0 0 15px var(--cyan-glow),
+                0 0 30px var(--cyan-glow);
+        }
+
+        .otp-input::-webkit-outer-spin-button,
+        .otp-input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
         }
 
         .btn-enter {
@@ -221,8 +238,8 @@
             cursor: pointer;
             font-weight: 700;
             font-size: 14px;
-            border-radius: 8px;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            border-radius: 12px;
+            box-shadow: 4px 4px 10px rgba(0, 0, 0, 0.15);
             transition: background 0.2s ease, transform 0.1s ease;
         }
 
@@ -231,7 +248,7 @@
         }
         
         .btn-enter:active {
-            transform: scale(0.99);
+            transform: scale(0.98);
         }
 
         .error-alert {
@@ -265,7 +282,8 @@
 
 <div class="welcome-box">
     <h1>BAR LE PRESTIGE</h1>
-    <p>Gestion de Stock & Caisse</p>
+    <p class="subtitle">Gestion de Stock & Caisse</p>
+    <div class="otp-instruction">Veuillez entrer le code de sécurité à 4 chiffres</div>
 
     {% with messages = get_flashed_messages() %}
         {% if messages %}
@@ -278,14 +296,15 @@
     <form id="login-form" method="POST" action="{{ url_for('accueil') }}">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
-        <div class="form-group">
-            <label>Code d'accès secret</label>
-            <input type="password"
-                   name="password"
-                   id="password-input"
-                   required
-                   placeholder="••••••••"
-                   autocomplete="current-password">
+        <!-- 🔑 MODIFICATION ICI : name="BAR_PASSWORD" correspond à la clé Flask/env -->
+        <input type="hidden" name="BAR_PASSWORD" id="final-password">
+
+        <!-- 4 CASES VISUELLES -->
+        <div class="otp-inputs">
+            <input type="password" class="otp-input" maxlength="1" required autocomplete="off" inputmode="numeric">
+            <input type="password" class="otp-input" maxlength="1" required autocomplete="off" inputmode="numeric">
+            <input type="password" class="otp-input" maxlength="1" required autocomplete="off" inputmode="numeric">
+            <input type="password" class="otp-input" maxlength="1" required autocomplete="off" inputmode="numeric">
         </div>
 
         <button type="submit" class="btn-enter">
@@ -295,26 +314,42 @@
 </div>
 
 <script>
-    // --- GESTION DU PREMIER SPLASH SCREEN (5s) ---
     window.addEventListener('DOMContentLoaded', () => {
         setTimeout(() => {
             const splash = document.getElementById('splash-screen');
             splash.classList.add('fade-out');
             
             setTimeout(() => {
-                const passwordInput = document.getElementById('password-input');
-                if (passwordInput) passwordInput.focus();
+                const firstInput = document.querySelector('.otp-input');
+                if (firstInput) firstInput.focus();
             }, 1000);
             
         }, 5000); 
     });
 
-    // --- GESTION DU BOOM ROOTAGE (INTERCEPTION DU FORMULAIRE) ---
+    // --- NAVIGATION DANS LES CASES OTP ---
+    const inputs = document.querySelectorAll('.otp-input');
+
+    inputs.forEach((input, index) => {
+        input.addEventListener('input', (e) => {
+            if (input.value.length > 0 && index < inputs.length - 1) {
+                inputs[index + 1].focus();
+            }
+        });
+
+        input.addEventListener('keydown', (e) => {
+            if (e.key === 'Backspace' && input.value.length === 0 && index > 0) {
+                inputs[index - 1].focus();
+            }
+        });
+    });
+
+    // --- INTERCEPTION DE LA SOUMISSION DU FORMULAIRE ---
     const form = document.getElementById('login-form');
+    const hiddenPasswordInput = document.getElementById('final-password');
     const boomScreen = document.getElementById('boom-rootage');
     const statusText = document.getElementById('rootage-status');
 
-    // Tableau de messages style Terminal système à faire défiler pendant le Rootage
     const logs = [
         "ROOTING TO CORE MODULES...",
         "CONNECTING TO DATABASE...",
@@ -324,25 +359,28 @@
     ];
 
     form.addEventListener('submit', function(e) {
-        const passwordInput = document.getElementById('password-input').value;
-        
-        // On ne bloque la soumission que si l'utilisateur a entré un mot de passe
-        if (passwordInput.trim() !== "") {
-            e.preventDefault(); // On stoppe temporairement l'envoi vers Flask
+        // Reconstitution du mot de passe complet à partir des 4 cases
+        let fullPassword = "";
+        inputs.forEach(input => {
+            fullPassword += input.value;
+        });
 
-            // Activation de l'écran Boom Rootage (avec effet flash blanc dans le CSS)
+        // Remplissage du champ caché BAR_PASSWORD
+        hiddenPasswordInput.value = fullPassword;
+
+        if (fullPassword.length === 4) {
+            e.preventDefault();
+
             boomScreen.classList.add('active');
 
-            // Défilement de faux logs de chargement système rapides et immersifs
             logs.forEach((message, index) => {
                 setTimeout(() => {
                     statusText.innerText = message;
-                }, index * 450); // Change de texte toutes les 450ms
+                }, index * 450);
             });
 
-            // Une fois le chargement "Boom Rootage" fini (environ 2.4s), on valide le formulaire
             setTimeout(() => {
-                form.submit(); // Envoi officiel vers Python Flask
+                form.submit(); // Envoie à Flask où `request.form['BAR_PASSWORD']` sera lu
             }, 2400);
         }
     });

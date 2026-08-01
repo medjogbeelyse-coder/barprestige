@@ -144,17 +144,23 @@ def index():
 @app.route("/accueil", methods=["GET", "POST"])
 def accueil():
     if request.method == "POST":
-        if request.form.get("password") == CODE_ACCES:
+        # 🟢 On récupère "BAR_PASSWORD" qui correspond au name dans le formulaire HTML
+        password_saisi = request.form.get("BAR_PASSWORD")
+        
+        if password_saisi == CODE_ACCES:
             session["auth"] = True
             return redirect(url_for("dashboard"))
+            
         flash("Mot de passe incorrect")
     return render_template("accueil.html")
-
+    
 
 @app.route("/dashboard")
 @login_required
 def dashboard():
-    fiches = RapportCaisse.query.all()
+    # Tri par date décroissante
+    fiches = RapportCaisse.query.order_by(RapportCaisse.date_fiche.desc()).all()
+    
     total_recettes = sum(f.recette_totale or 0 for f in fiches)
     total_depenses = sum(f.total_depenses or 0 for f in fiches)
     total_versements = sum(f.total_versements or 0 for f in fiches)
@@ -165,6 +171,7 @@ def dashboard():
 
     return render_template(
         "dashboard.html",
+        fiches=fiches, # 🟢 Transmis au template si besoin de lister
         total_recettes=total_recettes,
         total_depenses=total_depenses,
         total_versements=total_versements,
@@ -275,7 +282,6 @@ def supprimer_fiche(fiche_id):
     db.session.commit()
     flash("La fiche a été supprimée avec succès.")
     return redirect(url_for("historique"))
-
 
 @app.route("/logout")
 def logout():
