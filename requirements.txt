@@ -3,6 +3,5 @@ Flask-SQLAlchemy
 Flask-WTF
 python-dotenv
 cloudinary
-psycopg[binary]          # Pour PostgreSQL
 gunicorn
 psycopg2-binary
