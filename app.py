@@ -26,10 +26,21 @@ if DATABASE_URL and DATABASE_URL.startswith("postgres://"):
 
 app.config["SQLALCHEMY_DATABASE_URI"] = DATABASE_URL or "sqlite:///bar.db"
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {
+    "pool_pre_ping": True,
+    "pool_recycle": 300,
+}
 
 db = SQLAlchemy(app)
 csrf = CSRFProtect()
 csrf.init_app(app)
+
+# CRÉATION AUTOMATIQUE DES TABLES SUR VERCEL
+with app.app_context():
+    try:
+        db.create_all()
+    except Exception as e:
+        print("Erreur lors de la création des tables:", e)
 
 CODE_ACCES = os.environ.get("BAR_PASSWORD", "1234")
 
@@ -144,13 +155,9 @@ def index():
 @app.route("/accueil", methods=["GET", "POST"])
 def accueil():
     if request.method == "POST":
-        # 🟢 On récupère "BAR_PASSWORD" qui correspond au name dans le formulaire HTML
-        password_saisi = request.form.get("BAR_PASSWORD")
-        
-        if password_saisi == CODE_ACCES:
+        if request.form.get("BAR_PASSWORD") == CODE_ACCES:
             session["auth"] = True
             return redirect(url_for("dashboard"))
-            
         flash("Mot de passe incorrect")
     return render_template("accueil.html")
     
@@ -158,7 +165,6 @@ def accueil():
 @app.route("/dashboard")
 @login_required
 def dashboard():
-    # Tri par date décroissante
     fiches = RapportCaisse.query.order_by(RapportCaisse.date_fiche.desc()).all()
     
     total_recettes = sum(f.recette_totale or 0 for f in fiches)
@@ -171,7 +177,7 @@ def dashboard():
 
     return render_template(
         "dashboard.html",
-        fiches=fiches, # 🟢 Transmis au template si besoin de lister
+        fiches=fiches,
         total_recettes=total_recettes,
         total_depenses=total_depenses,
         total_versements=total_versements,
@@ -188,68 +194,73 @@ def saisie():
     date_du_jour = date.today().isoformat()
 
     if request.method == "POST":
-        date_fiche_form = request.form.get("date_fiche")
-        nom_caissiere = request.form.get("nom_caissiere")
-        date_fiche = datetime.strptime(date_fiche_form, "%Y-%m-%d").date()
+        try:
+            date_fiche_form = request.form.get("date_fiche")
+            nom_caissiere = request.form.get("nom_caissiere")
+            date_fiche = datetime.strptime(date_fiche_form, "%Y-%m-%d").date()
 
-        depense = convertir_entier(request.form.get("depense"))
-        facture_impayee = convertir_entier(request.form.get("facture_impayee"))
-        biere_coulee = convertir_entier(request.form.get("biere_coulee"))
-        versement = convertir_entier(request.form.get("versement"))
+            depense = convertir_entier(request.form.get("depense"))
+            facture_impayee = convertir_entier(request.form.get("facture_impayee"))
+            biere_coulee = convertir_entier(request.form.get("biere_coulee"))
+            versement = convertir_entier(request.form.get("versement"))
 
-        # Upload Cloudinary
-        justificatif_file = request.files.get("justificatif")
-        justificatif_url = upload_to_cloudinary(justificatif_file, folder="bar_app/justificatifs")
+            # Upload Cloudinary
+            justificatif_file = request.files.get("justificatif")
+            justificatif_url = upload_to_cloudinary(justificatif_file, folder="bar_app/justificatifs")
 
-        details = []
-        recette_totale = 0
+            details = []
+            recette_totale = 0
 
-        for categorie, liste in PRODUITS.items():
-            for produit, prix in liste:
-                slug = produit.replace(" ", "_")
-                initial = convertir_entier(request.form.get(f"initial_{slug}"))
-                dotation = convertir_entier(request.form.get(f"dotation_{slug}"))
-                decharge = convertir_entier(request.form.get(f"decharge_{slug}"))
+            for categorie, liste in PRODUITS.items():
+                for produit, prix in liste:
+                    slug = produit.replace(" ", "_")
+                    initial = convertir_entier(request.form.get(f"initial_{slug}"))
+                    dotation = convertir_entier(request.form.get(f"dotation_{slug}"))
+                    decharge = convertir_entier(request.form.get(f"decharge_{slug}"))
 
-                total = initial + dotation
-                if decharge > total:
-                    vendus = 0
-                    prix_total = 0
-                else:
-                    vendus = total - decharge
-                    prix_total = vendus * prix
+                    total = initial + dotation
+                    if decharge > total:
+                        vendus = 0
+                        prix_total = 0
+                    else:
+                        vendus = total - decharge
+                        prix_total = vendus * prix
 
-                recette_totale += prix_total
-                details.append({
-                    "categorie": categorie,
-                    "produit": produit,
-                    "prix": prix,
-                    "initial": initial,
-                    "dotation": dotation,
-                    "total": total,
-                    "decharge": decharge,
-                    "vendus": vendus,
-                    "prix_total": prix_total
-                })
+                    recette_totale += prix_total
+                    details.append({
+                        "categorie": categorie,
+                        "produit": produit,
+                        "prix": prix,
+                        "initial": initial,
+                        "dotation": dotation,
+                        "total": total,
+                        "decharge": decharge,
+                        "vendus": vendus,
+                        "prix_total": prix_total
+                    })
 
-        manquant = recette_totale - depense - facture_impayee - biere_coulee - versement
+            manquant = recette_totale - depense - facture_impayee - biere_coulee - versement
 
-        nouvelle_fiche = RapportCaisse(
-            date_fiche=date_fiche,
-            nom_caissiere=nom_caissiere,
-            recette_totale=recette_totale,
-            total_depenses=depense,
-            facture_impayee=facture_impayee,
-            biere_coulee=biere_coulee,
-            total_versements=versement,
-            manquant=manquant,
-            details_json=json.dumps(details, ensure_ascii=False),
-            justificatif_url=justificatif_url
-        )
+            nouvelle_fiche = RapportCaisse(
+                date_fiche=date_fiche,
+                nom_caissiere=nom_caissiere,
+                recette_totale=recette_totale,
+                total_depenses=depense,
+                facture_impayee=facture_impayee,
+                biere_coulee=biere_coulee,
+                total_versements=versement,
+                manquant=manquant,
+                details_json=json.dumps(details, ensure_ascii=False),
+                justificatif_url=justificatif_url
+            )
 
-        db.session.add(nouvelle_fiche)
-        db.session.commit()
-        return redirect(url_for("historique"))
+            db.session.add(nouvelle_fiche)
+            db.session.commit()
+            return redirect(url_for("historique"))
+
+        except Exception as e:
+            db.session.rollback()
+            return f"<b>Erreur technique lors de l'enregistrement :</b> {str(e)}", 500
 
     return render_template("saisie.html", produits=PRODUITS, date_du_jour=date_du_jour)
 
