@@ -5,7 +5,10 @@ from flask_sqlalchemy import SQLAlchemy
 from flask_wtf import CSRFProtect
 from datetime import datetime, date
 from functools import wraps
+from collections import defaultdict, deque
+from time import monotonic
 from dotenv import load_dotenv
+from werkzeug.utils import secure_filename
 import os
 import json
 
@@ -18,7 +21,21 @@ load_dotenv()
 app = Flask(__name__)
 
 # ================= CONFIG =================
-app.secret_key = os.environ.get("SECRET_KEY", "secret")
+SECRET_KEY = os.environ.get("SECRET_KEY")
+if not SECRET_KEY:
+    if os.environ.get("VERCEL"):
+        raise RuntimeError("La variable SECRET_KEY doit être configurée dans Vercel.")
+    SECRET_KEY = os.urandom(32).hex()
+    print("AVERTISSEMENT: SECRET_KEY temporaire utilisée en développement.")
+
+app.secret_key = SECRET_KEY
+app.config.update(
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SECURE=bool(os.environ.get("VERCEL")),
+    SESSION_COOKIE_SAMESITE="Lax",
+    PERMANENT_SESSION_LIFETIME=60 * 60 * 8,
+    MAX_CONTENT_LENGTH=5 * 1024 * 1024,
+)
 
 DATABASE_URL = os.environ.get("DATABASE_URL")
 if DATABASE_URL and DATABASE_URL.startswith("postgres://"):
@@ -35,14 +52,14 @@ db = SQLAlchemy(app)
 csrf = CSRFProtect()
 csrf.init_app(app)
 
-# CRÉATION AUTOMATIQUE DES TABLES SUR VERCEL
-with app.app_context():
-    try:
-        db.create_all()
-    except Exception as e:
-        print("Erreur lors de la création des tables:", e)
-
-CODE_ACCES = os.environ.get("BAR_PASSWORD", "1234")
+# Aucun changement de schéma ou de base n'est exécuté à l'import.
+# Les migrations doivent être lancées volontairement sur une base isolée.
+CODE_ACCES = os.environ.get("BAR_PASSWORD")
+if not CODE_ACCES:
+    if os.environ.get("VERCEL"):
+        raise RuntimeError("La variable BAR_PASSWORD doit être configurée dans Vercel.")
+    CODE_ACCES = "1234"
+    print("AVERTISSEMENT: code d'accès de développement 1234. À remplacer.")
 
 # ================= CLOUDINARY CONFIG =================
 cloudinary.config(
@@ -53,21 +70,30 @@ cloudinary.config(
 )
 
 def upload_to_cloudinary(file, folder="bar_app"):
-    """Upload une image ou un PDF vers Cloudinary"""
-    if not file or file.filename == "":
+    """Accepte uniquement les images courantes et les PDF, avec une limite globale."""
+    if not file or not file.filename:
         return None
+
+    filename = secure_filename(file.filename)
+    extension = os.path.splitext(filename)[1].lower()
+    allowed = {".jpg", ".jpeg", ".png", ".webp", ".pdf"}
+    if extension not in allowed:
+        raise ValueError("Format de justificatif non autorisé.")
+
+    resource_type = "raw" if extension == ".pdf" else "image"
     try:
         result = cloudinary.uploader.upload(
             file,
             folder=folder,
-            resource_type="auto",
-            use_filename=True,
-            unique_filename=True
+            resource_type=resource_type,
+            use_filename=False,
+            unique_filename=True,
+            overwrite=False
         )
         return result.get("secure_url")
-    except Exception as e:
-        print("Erreur upload Cloudinary:", e)
-        return None
+    except Exception:
+        app.logger.exception("Échec de l'envoi du justificatif")
+        raise ValueError("Le justificatif n'a pas pu être envoyé.")
 
 
 # ================= PRODUITS =================
@@ -127,13 +153,31 @@ class RapportCaisse(db.Model):
 
 
 # ================= OUTILS =================
-def convertir_entier(valeur):
-    try:
-        if valeur is None or valeur == "":
-            return 0
-        return int(valeur)
-    except ValueError:
+def convertir_entier(valeur, champ="valeur"):
+    """Convertit strictement un entier positif ou nul, sans masquer les erreurs."""
+    if valeur is None or str(valeur).strip() == "":
         return 0
+    texte = str(valeur).strip()
+    if not texte.isdigit():
+        raise ValueError(f"Le champ « {champ} » doit être un nombre entier positif.")
+    nombre = int(texte)
+    if nombre > 1_000_000_000:
+        raise ValueError(f"Le champ « {champ} » dépasse la limite autorisée.")
+    return nombre
+
+
+# Protection anti-brute-force légère, adaptée aux instances persistantes.
+# En environnement serverless, compléter avec une protection WAF/edge.
+_TENTATIVES_CONNEXION = defaultdict(deque)
+def connexion_bloquee(ip):
+    maintenant = monotonic()
+    tentatives = _TENTATIVES_CONNEXION[ip]
+    while tentatives and maintenant - tentatives[0] > 900:
+        tentatives.popleft()
+    return len(tentatives) >= 5
+
+def enregistrer_echec(ip):
+    _TENTATIVES_CONNEXION[ip].append(monotonic())
 
 
 # ================= AUTH =================
@@ -155,9 +199,17 @@ def index():
 @app.route("/accueil", methods=["GET", "POST"])
 def accueil():
     if request.method == "POST":
-        if request.form.get("BAR_PASSWORD") == CODE_ACCES:
+        ip = request.headers.get("X-Forwarded-For", request.remote_addr or "inconnu").split(",")[0].strip()
+        if connexion_bloquee(ip):
+            flash("Trop de tentatives. Réessayez dans 15 minutes.")
+            return render_template("accueil.html"), 429
+        if request.form.get("BAR_PASSWORD", "") == CODE_ACCES:
+            _TENTATIVES_CONNEXION.pop(ip, None)
+            session.clear()
             session["auth"] = True
+            session.permanent = True
             return redirect(url_for("dashboard"))
+        enregistrer_echec(ip)
         flash("Mot de passe incorrect")
     return render_template("accueil.html")
     
@@ -195,14 +247,16 @@ def saisie():
 
     if request.method == "POST":
         try:
-            date_fiche_form = request.form.get("date_fiche")
-            nom_caissiere = request.form.get("nom_caissiere")
+            date_fiche_form = request.form.get("date_fiche", "").strip()
+            nom_caissiere = " ".join(request.form.get("nom_caissiere", "").split())
+            if not nom_caissiere or len(nom_caissiere) > 100:
+                raise ValueError("Le nom de la caissière est obligatoire et limité à 100 caractères.")
             date_fiche = datetime.strptime(date_fiche_form, "%Y-%m-%d").date()
 
-            depense = convertir_entier(request.form.get("depense"))
-            facture_impayee = convertir_entier(request.form.get("facture_impayee"))
-            biere_coulee = convertir_entier(request.form.get("biere_coulee"))
-            versement = convertir_entier(request.form.get("versement"))
+            depense = convertir_entier(request.form.get("depense"), "dépense")
+            facture_impayee = convertir_entier(request.form.get("facture_impayee"), "facture impayée")
+            biere_coulee = convertir_entier(request.form.get("biere_coulee"), "bière coulée")
+            versement = convertir_entier(request.form.get("versement"), "versement")
 
             # Upload Cloudinary
             justificatif_file = request.files.get("justificatif")
@@ -214,17 +268,15 @@ def saisie():
             for categorie, liste in PRODUITS.items():
                 for produit, prix in liste:
                     slug = produit.replace(" ", "_")
-                    initial = convertir_entier(request.form.get(f"initial_{slug}"))
-                    dotation = convertir_entier(request.form.get(f"dotation_{slug}"))
-                    decharge = convertir_entier(request.form.get(f"decharge_{slug}"))
+                    initial = convertir_entier(request.form.get(f"initial_{slug}"), f"stock initial {produit}")
+                    dotation = convertir_entier(request.form.get(f"dotation_{slug}"), f"dotation {produit}")
+                    decharge = convertir_entier(request.form.get(f"decharge_{slug}"), f"décharge {produit}")
 
                     total = initial + dotation
                     if decharge > total:
-                        vendus = 0
-                        prix_total = 0
-                    else:
-                        vendus = total - decharge
-                        prix_total = vendus * prix
+                        raise ValueError(f"La décharge de « {produit} » dépasse le stock disponible ({total}).")
+                    vendus = total - decharge
+                    prix_total = vendus * prix
 
                     recette_totale += prix_total
                     details.append({
@@ -258,9 +310,15 @@ def saisie():
             db.session.commit()
             return redirect(url_for("historique"))
 
-        except Exception as e:
+        except ValueError as e:
             db.session.rollback()
-            return f"<b>Erreur technique lors de l'enregistrement :</b> {str(e)}", 500
+            flash(str(e))
+            return render_template("saisie.html", produits=PRODUITS, date_du_jour=date_du_jour), 400
+        except Exception:
+            db.session.rollback()
+            app.logger.exception("Erreur technique pendant l'enregistrement d'une fiche")
+            flash("Une erreur technique est survenue. Aucune fiche n'a été enregistrée.")
+            return render_template("saisie.html", produits=PRODUITS, date_du_jour=date_du_jour), 500
 
     return render_template("saisie.html", produits=PRODUITS, date_du_jour=date_du_jour)
 
@@ -294,7 +352,18 @@ def supprimer_fiche(fiche_id):
     flash("La fiche a été supprimée avec succès.")
     return redirect(url_for("historique"))
 
-@app.route("/logout")
+@app.after_request
+def ajouter_entetes_securite(response):
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+    if request.is_secure or os.environ.get("VERCEL"):
+        response.headers.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
+    return response
+
+
+@app.route("/logout", methods=["GET", "POST"])
 def logout():
     session.clear()
     return redirect(url_for("accueil"))
@@ -303,5 +372,5 @@ def logout():
 # ================= RUN =================
 if __name__ == "__main__":
     with app.app_context():
-        db.create_all()
-    app.run(debug=True)
+        db.create_all()  # Développement local uniquement.
+    app.run(debug=False)
