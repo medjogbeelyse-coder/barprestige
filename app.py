@@ -37,9 +37,14 @@ app.config.update(
     MAX_CONTENT_LENGTH=5 * 1024 * 1024,
 )
 
+BAR_TEST_MODE = os.environ.get("BAR_TEST_MODE") == "1"
 DATABASE_URL = os.environ.get("DATABASE_URL")
 if DATABASE_URL and DATABASE_URL.startswith("postgres://"):
     DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql://", 1)
+
+# La branche de test utilise exclusivement un fichier temporaire isolé.
+if BAR_TEST_MODE:
+    DATABASE_URL = DATABASE_URL or "sqlite:////tmp/barprestige-test.db"
 
 app.config["SQLALCHEMY_DATABASE_URI"] = DATABASE_URL or "sqlite:///bar.db"
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
@@ -52,8 +57,13 @@ db = SQLAlchemy(app)
 csrf = CSRFProtect()
 csrf.init_app(app)
 
-# Aucun changement de schéma ou de base n'est exécuté à l'import.
-# Les migrations doivent être lancées volontairement sur une base isolée.
+# Initialisation autorisée uniquement dans l'environnement de test isolé.
+if BAR_TEST_MODE:
+    with app.app_context():
+        db.create_all()
+
+# En production, aucun changement de schéma ou de base n'est exécuté à l'import.
+# Les migrations doivent être lancées volontairement sur la base de production.
 CODE_ACCES = os.environ.get("BAR_PASSWORD")
 if not CODE_ACCES:
     if os.environ.get("VERCEL"):
@@ -73,6 +83,9 @@ def upload_to_cloudinary(file, folder="bar_app"):
     """Accepte uniquement les images courantes et les PDF, avec une limite globale."""
     if not file or not file.filename:
         return None
+
+    if BAR_TEST_MODE:
+        raise ValueError("Les téléversements sont désactivés sur l'environnement de test.")
 
     filename = secure_filename(file.filename)
     extension = os.path.splitext(filename)[1].lower()
