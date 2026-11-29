@@ -57,11 +57,6 @@ db = SQLAlchemy(app)
 csrf = CSRFProtect()
 csrf.init_app(app)
 
-# Initialisation autorisée uniquement dans l'environnement de test isolé.
-if BAR_TEST_MODE:
-    with app.app_context():
-        db.create_all()
-
 # En production, aucun changement de schéma ou de base n'est exécuté à l'import.
 # Les migrations doivent être lancées volontairement sur la base de production.
 CODE_ACCES = os.environ.get("BAR_PASSWORD")
@@ -163,6 +158,13 @@ class RapportCaisse(db.Model):
     @property
     def versement(self):
         return self.total_versements or 0
+
+
+# Initialisation autorisée uniquement dans l'environnement de test isolé,
+# après déclaration de tous les modèles SQLAlchemy.
+if BAR_TEST_MODE:
+    with app.app_context():
+        db.create_all()
 
 
 # ================= OUTILS =================
