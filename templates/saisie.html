@@ -416,6 +416,13 @@
 <body>
 
     <div class="workspace">
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                <div role="alert" style="margin: 0 0 18px; padding: 14px 18px; border-radius: 10px; background: #fff1f2; color: #9f1239; border: 1px solid #fecdd3;">
+                    {% for message in messages %}<p style="margin: 0;">{{ message }}</p>{% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
         <div class="nav-bar">
             <div class="brand-zone">
                 <h1>BAR LE PRESTIGE</h1>
